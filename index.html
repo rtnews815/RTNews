@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+
+    <!----adsense-->
+    <!-- Note: AdSense and Analytics IDs are kept as is from your uploaded file -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9627141907373623"
+     crossorigin="anonymous"></script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0MVYL81KDE"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-0MVYL81KDE');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Real Time News - Weaving Reality. Read unique stories, articles, and woven narratives on technology, fiction, and life.">
+    <meta name="keywords" content="stories, reading, writing, RTNews , fiction, blog, articles">
+    <meta name="author" content="RTNews">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="logo-mini.png">
+    
+    <!-- Google AdSense Meta Tag -->
+    <meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX">
+
+    <!-- OPEN GRAPH METADATA -->
+    <meta property="og:title" content="Real Time News - Weaving Reality">
+    <meta property="og:description" content="Uncovering the narratives that truly define our times and lives.">
+    <meta property="og:type" content="website">
+    
+    <title>RTNews - Weaving Reality</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                        urdu: ['Noto Nastaliq Urdu', 'serif'], 
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- IMPORTANT: Urdu Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- FIREBASE LIBRARIES (Compat Version) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <style>
+        .hidden-section { display: none !important; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .sticky-sidebar { position: sticky; top: 6rem; }
+        .secret-trigger { cursor: pointer; user-select: none; }
+        .backdrop-blur { backdrop-filter: blur(4px); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .skeleton {
+            background: #e5e7eb;
+            background-image: linear-gradient(to right, #e5e7eb 0%, #f3f4f6 20%, #e5e7eb 40%, #e5e7eb 100%);
+            background-repeat: no-repeat;
+            background-size: 800px 104px; 
+            display: inline-block;
+            position: relative; 
+            animation: shimmer 1.5s infinite linear forwards;
+        }
+        .dark .skeleton {
+            background: #374151;
+            background-image: linear-gradient(to right, #374151 0%, #4b5563 20%, #374151 40%, #374151 100%);
+        }
+        @keyframes shimmer { 0% { background-position: -468px 0; } 100% { background-position: 468px 0; } }
+
+        /* Rich Editor Styles */
+        .editor-toolbar button {
+            padding: 6px 10px;
+            margin-right: 4px;
+            border-radius: 6px;
+            background: #f3f4f6;
+            color: #374151;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+            border: 1px solid #e5e7eb;
+        }
+        .dark .editor-toolbar button {
+            background: #374151;
+            color: #e5e7eb;
+            border-color: #4b5563;
+        }
+        .editor-toolbar button:hover {
+            background: #e5e7eb;
+            color: #1e3a8a;
+        }
+        
+        #rich-editor {
+            min-height: 60vh;
+            outline: none;
+            overflow-y: auto;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            padding: 1rem;
+        }
+        #rich-editor p { margin-bottom: 1.2rem; }
+        #rich-editor ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 1rem; }
+        #rich-editor ol { list-style-type: decimal; margin-left: 1.5rem; margin-bottom: 1rem; }
+        #rich-editor blockquote { border-left: 4px solid #ccc; padding-left: 1rem; color: #666; font-style: italic; }
+        #rich-editor img { max-width: 90%; height: auto; border-radius: 8px; margin: 1.5rem auto; display: block; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+
+        /* URDU SPECIFIC STYLES - FIXED & FORCED */
+        .urdu-text, .urdu-text * {
+            font-family: 'Noto Nastaliq Urdu', serif !important;
+            direction: rtl !important;
+            text-align: right !important; /* Changed from justify to right for main page snippets to look better */
+            line-height: 2.2 !important; 
+            font-size: 1.25rem !important; 
+        }
+        /* Specific adjustments for cards */
+        .urdu-text h2, .urdu-text h3, .urdu-text h4, .urdu-text p {
+             text-align: right !important;
+        }
+        
+        /* Logo Placeholder Style */
+        .logo-placeholder {
+            font-family: 'Merriweather', serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: #1e3a8a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .dark .logo-placeholder {
+            color: #60a5fa;
+        }
+
+        /* Load More Button Styles - Highly Visible */
+        .load-more-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 3rem;
+            margin-bottom: 3rem;
+            width: 100%;
+            padding: 1rem;
+        }
+        
+        .load-more-btn {
+            background-color: transparent;
+            color: #1e3a8a;
+            border: 2px solid #1e3a8a;
+            padding: 0.75rem 3rem;
+            font-weight: 700;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .dark .load-more-btn {
+            color: #60a5fa;
+            border-color: #60a5fa;
+        }
+        
+        .load-more-btn:hover {
+            background-color: #1e3a8a;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(30, 58, 138, 0.2);
+        }
+        
+        .dark .load-more-btn:hover {
+            background-color: #60a5fa;
+            color: #111827;
+        }
+        
+        .load-more-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Loading Spinner */
+        .loader-spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 3px solid currentColor;
+            width: 20px;
+            height: 20px;
+            -webkit-animation: spin 1s linear infinite; /* Safari */
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Admin Protected Area Blocker */
+        .admin-blur {
+            filter: blur(5px);
+            pointer-events: none;
+            user-select: none;
+        }
+        
+        /* Dashboard Button Loading State */
+        .btn-loading {
+            opacity: 0.7;
+            cursor: wait;
+            position: relative;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+    <div id="progress-bar" class="fixed top-0 left-0 h-1 bg-blue-600 z-[60] w-0 transition-all duration-100" style="display:none;"></div>
+
+    <!-- NAVIGATION -->
+    <nav class="sticky top-0 z-50 bg-gray-100 border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700 shadow-sm transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center secret-trigger flex-shrink-0" onclick="handleLogoClick()">
+                    <!-- Replaced text logo with image as requested -->
+                    <img src="logo1.png" alt="RTNews Logo" class="h-14 w-auto object-contain transition-opacity hover:opacity-90">
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <button onclick="navigateTo('home')" class="font-medium text-gray-600 hover:text-[#1e3a8a] dark:text-gray-300 dark:hover:text-blue-400 transition">Read</button>
+                    <button id="nav-write-btn" onclick="navigateTo('dashboard')" class="hidden font-medium text-gray-600 hover:text-[#1e3a8a] dark:text-gray-300 dark:hover:text-blue-400 transition">Write</button>
+                    <button onclick="toggleDarkMode()" class="p-2 rounded-full text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 transition" title="Toggle Dark Mode">
+                        <i id="theme-icon" data-lucide="moon" class="h-5 w-5"></i>
+                    </button>
+                    <div id="auth-btn" onclick="toggleAuth()" class="hidden h-8 w-8 rounded-full bg-[#1e3a8a] flex items-center justify-center text-white cursor-pointer hover:bg-blue-900 transition shadow-sm" title="Logout">
+                        <i data-lucide="log-out" class="h-4 w-4"></i>
+                    </div>
+                </div>
+                <div class="md:hidden flex items-center gap-4">
+                    <button onclick="toggleDarkMode()" class="text-gray-600 dark:text-gray-300">
+                        <i id="mobile-theme-icon" data-lucide="moon" class="h-6 w-6"></i>
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="text-gray-600 hover:text-[#1e3a8a] dark:text-gray-300 dark:hover:text-white focus:outline-none">
+                        <i id="mobile-menu-icon" data-lucide="menu" class="h-8 w-8"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+            <div class="px-4 pt-2 pb-4 space-y-1">
+                <button onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full text-left px-3 py-3 rounded-md text-base font-medium text-gray-700 hover:text-[#1e3a8a] hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700">Read Stories</button>
+                <button id="mobile-nav-write-btn" onclick="navigateTo('dashboard'); toggleMobileMenu()" class="hidden w-full text-left px-3 py-3 rounded-md text-base font-medium text-gray-700 hover:text-[#1e3a8a] hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700">Write (Dashboard)</button>
+                <button id="mobile-auth-btn" onclick="toggleAuth(); toggleMobileMenu()" class="hidden w-full text-left px-3 py-3 rounded-md text-base font-medium text-gray-700 hover:text-[#1e3a8a] hover:bg-gray-50 border-t border-gray-100 dark:border-gray-700 mt-2 dark:text-gray-200 dark:hover:bg-gray-700">
+                    <div class="flex items-center"><i data-lucide="log-out" class="h-4 w-4 mr-2"></i><span id="mobile-auth-text">Logout</span></div>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- COOKIE BANNER -->
+    <div id="cookie-banner" class="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-4 shadow-lg z-[70] hidden fade-in">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-sm text-gray-600 dark:text-gray-300 text-center md:text-left">
+                We use cookies to enhance your experience and serve personalized ads. By continuing to visit this site you agree to our use of cookies. 
+                <a href="#" onclick="showPolicy('privacy'); return false;" class="text-[#1e3a8a] dark:text-blue-400 underline">Learn more</a>.
+            </div>
+            <button onclick="acceptCookies()" class="px-6 py-2 bg-[#1e3a8a] text-white text-sm font-bold rounded-full hover:bg-blue-900 transition whitespace-nowrap">Accept</button>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="login-modal" class="fixed inset-0 bg-black/50 backdrop-blur hidden items-center justify-center z-[100] fade-in px-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-8 w-full max-w-sm transform transition-all border border-gray-100 dark:border-gray-700">
+            <div class="text-center mb-6"><div class="bg-blue-50 dark:bg-gray-700 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="lock" class="h-8 w-8 text-[#1e3a8a] dark:text-blue-400"></i></div><h2 class="text-2xl font-bold text-gray-800 dark:text-white font-serif">Admin Access</h2></div>
+            <p class="text-center text-sm text-gray-500 mb-4">Dashboard data will only load after login.</p>
+            <input type="password" id="modal-password-input" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#1e3a8a] outline-none mb-6 text-center tracking-widest text-lg" placeholder="••••••••" onkeypress="if(event.key === 'Enter') submitLogin()">
+            <div class="flex gap-3"><button onclick="closeLoginModal()" class="flex-1 px-4 py-2.5 border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">Cancel</button><button onclick="submitLogin()" class="flex-1 px-4 py-2.5 bg-[#1e3a8a] text-white rounded-lg hover:bg-blue-900">Login</button></div>
+        </div>
+    </div>
+
+    <div id="logout-modal" class="fixed inset-0 bg-black/50 backdrop-blur hidden items-center justify-center z-[100] fade-in px-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-8 w-full max-w-sm border border-gray-100 dark:border-gray-700">
+            <div class="text-center mb-6"><div class="bg-red-50 dark:bg-red-900/30 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="log-out" class="h-8 w-8 text-red-600 dark:text-red-400"></i></div><h2 class="text-2xl font-bold text-gray-800 dark:text-white font-serif">Confirm Logout</h2></div>
+            <div class="flex gap-3 mt-8"><button onclick="closeLogoutModal()" class="flex-1 px-4 py-2.5 border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">Cancel</button><button onclick="confirmLogout()" class="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-lg hover:bg-red-700">Logout</button></div>
+        </div>
+    </div>
+
+    <button id="back-to-top" onclick="scrollToTop()" class="fixed bottom-8 right-8 bg-[#1e3a8a] text-white p-3 rounded-full shadow-lg hover:bg-blue-900 transition-all transform translate-y-20 opacity-0 z-40 dark:bg-blue-600 dark:hover:bg-blue-700"><i data-lucide="arrow-up" class="h-6 w-6"></i></button>
+    <div id="article-scroll-indicator" class="hidden lg:hidden fixed top-32 bottom-32 w-1.5 bg-gray-100 dark:bg-gray-800 rounded-full z-30" style="left: calc(50% - 28rem);"><div id="vertical-progress-bar" class="w-full bg-gray-400 dark:bg-gray-500 rounded-full transition-all duration-100" style="height: 0%"></div></div>
+
+    <!-- MAIN -->
+    <main id="main-content" class="flex-grow max-w-7xl mx-auto w-full px-4 py-8 fade-in">
+        <div id="home-section">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 text-[#1e3a8a] dark:text-blue-400">Weaving Reality</h1>
+                <p class="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-8">Uncovering the narratives that truly define our times and lives.</p>
+                <div class="max-w-2xl mx-auto px-4 mb-4">
+                    <div class="relative">
+                        <input type="text" id="search-input" onkeyup="handleSearch()" placeholder="Search stories..." class="w-full pl-12 pr-4 py-3 rounded-full border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white focus:border-[#1e3a8a] dark:focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition shadow-sm">
+                        <i data-lucide="search" class="absolute left-4 top-3.5 h-5 w-5 text-gray-400"></i>
+                    </div>
+                </div>
+                <!-- ADDED PADDING (p-4) HERE TO PREVENT RING CLIPPING -->
+                <div class="flex justify-center mb-10 overflow-x-auto no-scrollbar p-4" id="category-list"></div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <div class="lg:col-span-1 hidden lg:block"><div class="sticky-sidebar"><h3 class="text-lg font-bold text-[#1e3a8a] dark:text-blue-400 mb-6 border-b border-gray-300 dark:border-gray-700 pb-2 uppercase tracking-wider">Top Stories</h3><div id="top-stories-list" class="space-y-6"></div></div></div>
+                <div class="lg:col-span-2">
+                    <div id="articles-list" class="space-y-12"></div>
+                    <!-- Load More Button Container (Optimized with Server Logic) -->
+                    <div id="load-more-container" class="load-more-container hidden">
+                        <button id="btn-load-more" onclick="loadMoreStories()" class="load-more-btn">
+                            <span id="load-more-text">Load More Stories</span>
+                            <div id="load-more-spinner" class="loader-spinner hidden ml-2"></div>
+                        </button>
+                    </div>
+                </div>
+                <div class="lg:col-span-1 hidden lg:block"><div class="sticky-sidebar"><h3 class="text-lg font-bold text-[#1e3a8a] dark:text-blue-400 mb-6 border-b border-gray-300 dark:border-gray-700 pb-2 uppercase tracking-wider">New Stories</h3><div id="new-stories-list" class="space-y-6"></div></div></div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD (Only Loads Data After Login - Hidden from View Source initially) -->
+        <div id="dashboard-section" class="hidden-section max-w-5xl mx-auto">
+            <div class="flex flex-wrap justify-between items-center mb-10 gap-4">
+                <h1 class="text-3xl font-bold text-[#1e3a8a] dark:text-blue-400">Writer's Dashboard</h1>
+                <div class="flex gap-3">
+                    <!-- NEW CATEGORY MANAGER BUTTON -->
+                    <button onclick="navigateTo('categories')" class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-medium shadow hover:bg-gray-300 dark:hover:bg-gray-600 transition-all"><i data-lucide="tag" class="h-4 w-4"></i> Categories</button>
+                    
+                    <button onclick="navigateTo('settings')" class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-medium shadow hover:bg-gray-300 dark:hover:bg-gray-600 transition-all"><i data-lucide="settings" class="h-4 w-4"></i> Settings</button>
+                    <button onclick="openEditor()" class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1e3a8a] text-white"><i data-lucide="plus" class="h-4 w-4"></i> New Story</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700"><div class="text-gray-500 dark:text-gray-400 text-sm font-medium uppercase">Total Stories</div><div class="text-3xl font-bold text-[#4a5568] dark:text-gray-200" id="stat-total">-</div></div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700"><div class="text-gray-500 dark:text-gray-400 text-sm font-medium uppercase">Published</div><div class="text-3xl font-bold text-green-600" id="stat-published">-</div></div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700"><div class="text-gray-500 dark:text-gray-400 text-sm font-medium uppercase">Top Stories</div><div class="text-3xl font-bold text-blue-600 dark:text-blue-400" id="stat-featured">-</div></div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-x-auto"><table class="w-full text-left border-collapse min-w-[600px]"><tbody id="dashboard-list" class="divide-y divide-gray-100 dark:divide-gray-700 text-gray-800 dark:text-gray-200">
+                <!-- Content will be injected by JS only after login -->
+            </tbody></table></div>
+        </div>
+        
+        <!-- NEW CATEGORY MANAGEMENT SECTION -->
+        <div id="categories-section" class="hidden-section max-w-2xl mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 mt-10 border border-gray-100 dark:border-gray-700">
+            <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-bold text-[#1e3a8a] dark:text-blue-400">Manage Categories</h2><button onclick="navigateTo('dashboard')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i data-lucide="x" class="h-6 w-6"></i></button></div>
+            
+            <div class="flex gap-2 mb-8">
+                <input type="text" id="new-category-name" placeholder="New Category Name (e.g. Technology)" class="flex-grow px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                <button onclick="addNewCategory()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium">Add</button>
+            </div>
+            
+            <div class="space-y-2" id="categories-manage-list">
+                <!-- Categories will load here -->
+                <div class="text-center text-gray-500">Loading categories...</div>
+            </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div id="settings-section" class="hidden-section max-w-lg mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 mt-10 border border-gray-100 dark:border-gray-700">
+            <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-bold text-[#1e3a8a] dark:text-blue-400">Admin Settings</h2><button onclick="navigateTo('dashboard')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i data-lucide="x" class="h-6 w-6"></i></button></div>
+            
+            <!-- NEW: FIX SORTING BUTTON -->
+            <div class="mb-8 p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-700">
+                <h3 class="font-bold text-yellow-800 dark:text-yellow-200 mb-2">Fix Old Story Order</h3>
+                <p class="text-sm text-yellow-700 dark:text-yellow-300 mb-4">Click this if older stories are missing or out of order. It updates their date format for the database.</p>
+                <button onclick="fixStoryDates()" id="fix-date-btn" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded-lg transition flex justify-center items-center gap-2">
+                    <i data-lucide="wrench" class="h-4 w-4"></i> Fix Sorting Issues
+                </button>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Change Admin Password</label>
+                <input type="password" id="settings-current-pass" placeholder="Current Password" class="w-full px-4 py-2 mb-3 border dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"><input type="password" id="settings-new-pass" placeholder="New Password" class="w-full px-4 py-2 border dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+            </div>
+            <button onclick="changePassword()" class="w-full bg-[#1e3a8a] text-white font-medium py-2 rounded-lg mt-4">Update Password</button>
+        </div>
+
+        <!-- EDITOR (VISUAL RICH TEXT) -->
+        <div id="editor-section" class="hidden-section bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 max-w-4xl mx-auto border border-gray-100 dark:border-gray-700">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 pb-4 border-b border-gray-100 dark:border-gray-700 gap-4">
+                <button onclick="navigateTo('dashboard')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 flex items-center gap-2"><i data-lucide="arrow-left" class="h-4 w-4"></i> Back</button>
+                <div class="flex flex-wrap gap-2 items-center w-full md:w-auto justify-end">
+                    <!-- URDU TOGGLE -->
+                    <label class="flex items-center cursor-pointer mr-4" title="Enable Urdu mode">
+                        <input type="checkbox" id="edit-urdu" class="hidden peer" onchange="toggleUrduEditor()">
+                        <div class="flex items-center gap-1 px-3 py-1.5 rounded-full border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 peer-checked:bg-green-100 peer-checked:text-green-800 peer-checked:border-green-500 transition select-none">
+                            <span class="font-bold text-lg leading-none" style="font-family: 'Noto Nastaliq Urdu', serif;">اردو</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center cursor-pointer mr-4"><input type="checkbox" id="edit-featured" class="hidden peer"><div class="flex items-center gap-1 px-3 py-1.5 rounded-full border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 peer-checked:bg-yellow-100 peer-checked:text-yellow-700 peer-checked:border-yellow-400 transition select-none"><i data-lucide="star" class="h-4 w-4"></i><span class="text-sm font-medium">Top Story</span></div></label>
+                    <span id="editor-status-badge" class="px-4 py-2 rounded-full text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 mr-2">Draft</span>
+                    <button onclick="saveArticle()" class="flex items-center gap-2 px-4 py-2 rounded-full bg-[#1e3a8a] text-white text-sm font-medium shadow-md hover:bg-blue-900"><i data-lucide="save" class="h-4 w-4"></i> Save</button>
+                </div>
+            </div>
+            <input type="hidden" id="edit-id">
+            <div class="mb-4">
+                <input type="text" id="edit-title" placeholder="Title" class="w-full text-4xl serif font-bold text-gray-900 dark:text-white placeholder-gray-300 border-none outline-none bg-transparent mb-2">
+                <input type="text" id="edit-subtitle" placeholder="Subtitle (optional)" class="w-full text-xl text-gray-500 dark:text-gray-400 placeholder-gray-300 border-none outline-none font-light bg-transparent">
+            </div>
+            <div class="mb-4 flex gap-4">
+                 <!-- CHANGED TO SELECT DROPDOWN -->
+                 <div class="flex-1">
+                    <select id="edit-category" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-100 outline-none text-gray-700">
+                        <option value="" disabled selected>Select Category</option>
+                        <!-- Options populated by JS -->
+                    </select>
+                 </div>
+            </div>
+            
+            <!-- RICH TEXT TOOLBAR -->
+            <div class="editor-toolbar flex flex-wrap gap-2 mb-2 p-2 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+                <button onclick="document.execCommand('bold', false, '')" title="Bold"><b>B</b></button>
+                <button onclick="document.execCommand('italic', false, '')" title="Italic"><i>I</i></button>
+                <button onclick="document.execCommand('underline', false, '')" title="Underline"><u>U</u></button>
+                <button onclick="document.execCommand('justifyLeft', false, '')" title="Align Left"><i data-lucide="align-left" class="h-4 w-4"></i></button>
+                <button onclick="document.execCommand('justifyCenter', false, '')" title="Align Center"><i data-lucide="align-center" class="h-4 w-4"></i></button>
+                <button onclick="document.execCommand('justifyRight', false, '')" title="Align Right"><i data-lucide="align-right" class="h-4 w-4"></i></button>
+                <button onclick="triggerImageUpload()" title="Insert Image"><i data-lucide="image" class="h-4 w-4"></i></button>
+                <input type="file" id="image-upload-input" class="hidden" accept="image/*" onchange="handleImageUpload(this)">
+                <div class="border-l border-gray-300 mx-2"></div>
+                <select onchange="document.execCommand('formatBlock', false, this.value)" class="bg-white dark:bg-gray-600 text-sm rounded px-2">
+                    <option value="p">Normal</option>
+                    <option value="h2">Heading 2</option>
+                    <option value="h3">Heading 3</option>
+                </select>
+                <!-- UPDATED: Text Size with Explicit Values for Selection -->
+                <select onchange="changeFontSize(this.value)" class="bg-white dark:bg-gray-600 text-sm rounded px-2">
+                    <option value="">Size</option>
+                    <option value="2">Small</option>
+                    <option value="3">Normal</option>
+                    <option value="5">Large</option>
+                    <option value="7">Huge</option>
+                </select>
+            </div>
+
+            <!-- RICH TEXT AREA (Content Editable DIV) -->
+            <div id="rich-editor" contenteditable="true" class="w-full p-4 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-100 min-h-[400px]"></div>
+        </div>
+
+        <!-- READER -->
+        <div id="article-section" class="hidden-section bg-white dark:bg-gray-800 max-w-3xl mx-auto px-6 py-12 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
+            <button onclick="navigateTo('home')" class="mb-8 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 flex items-center gap-2"><i data-lucide="arrow-left" class="h-4 w-4"></i> Back to Home</button>
+            <header class="mb-8">
+                <div class="flex items-center justify-center gap-2 text-sm text-[#1e3a8a] dark:text-blue-400 mb-3 uppercase tracking-wider">
+                    <span id="read-category" class="font-bold bg-blue-50 dark:bg-gray-700 px-2 py-0.5 rounded">Category</span><span>•</span><span id="read-date">Date</span>
+                </div>
+                <h1 id="read-title" class="text-4xl md:text-5xl serif font-bold text-gray-900 dark:text-white mb-4 leading-tight text-center"></h1>
+                <h2 id="read-subtitle" class="text-2xl text-gray-500 dark:text-gray-400 font-light leading-snug text-center"></h2>
+            </header>
+            <div id="read-content" class="prose prose-lg dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-loose"></div>
+            <div class="flex items-center justify-center mt-8 mb-8">
+                <div class="h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-[#1e3a8a] dark:text-blue-400 font-bold text-sm">A</div>
+                <div class="ml-3 text-left"><div class="font-medium text-gray-900 dark:text-white" id="read-author">Admin</div><div class="text-xs text-gray-500 dark:text-gray-400">Author • RTNews</div></div>
+            </div>
+            <div class="border-t border-gray-100 dark:border-gray-700 mt-12 pt-8 text-center">
+                <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Share this story</h4>
+                <div class="flex justify-center gap-4 flex-wrap">
+                    <button onclick="shareStory('whatsapp')" class="flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full hover:bg-green-100 transition"><i data-lucide="message-circle" class="h-4 w-4"></i> WhatsApp</button>
+                    <button onclick="shareStory('facebook')" class="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full hover:bg-blue-100 transition"><i data-lucide="facebook" class="h-4 w-4"></i> Facebook</button>
+                    <button onclick="shareStory('twitter')" class="flex items-center gap-2 px-4 py-2 bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full hover:bg-gray-100 transition"><i data-lucide="twitter" class="h-4 w-4"></i> Twitter</button>
+                    <button onclick="shareStory('copy')" class="flex items-center gap-2 px-4 py-2 bg-slate-50 dark:bg-gray-700 text-slate-600 dark:text-gray-300 rounded-full hover:bg-slate-100 transition"><i data-lucide="link" class="h-4 w-4"></i> Copy Link</button>
+                </div>
+            </div>
+            <hr class="my-10 border-gray-100 dark:border-gray-700">
+            <!-- UPDATED: Added ID to ensure related stories are injected here -->
+            <div id="related-stories-container" class="mt-12">
+                <h3 class="text-xl font-bold text-[#1e3a8a] dark:text-blue-400 mb-6 font-serif">You Might Also Like</h3>
+                <!-- Dynamic Content Will Be Injected Here -->
+                <div id="related-stories-list" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+        </div>
+
+        <!-- POLICY & INFO SECTION (RESTORED FULL CONTENT) -->
+        <div id="policy-section" class="hidden-section max-w-4xl mx-auto px-6 py-12 bg-white dark:bg-gray-800 rounded-lg shadow-sm mt-8 border border-gray-100 dark:border-gray-700">
+            <button onclick="navigateTo('home')" class="mb-8 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 flex items-center gap-2"><i data-lucide="arrow-left" class="h-4 w-4"></i> Back to Home</button>
+            <div class="flex justify-center flex-wrap gap-4 mb-10 border-b border-gray-200 dark:border-gray-700">
+                <button onclick="showPolicyTab('privacy')" id="tab-privacy" class="px-4 py-3 font-medium text-[#1e3a8a] border-b-2 border-[#1e3a8a] transition-all">Privacy Policy</button>
+                <button onclick="showPolicyTab('terms')" id="tab-terms" class="px-4 py-3 font-medium text-gray-500 hover:text-[#1e3a8a] transition-all">Terms</button>
+                <button onclick="showPolicyTab('about')" id="tab-about" class="px-4 py-3 font-medium text-gray-500 hover:text-[#1e3a8a] transition-all">About Us</button>
+                <button onclick="showPolicyTab('contact')" id="tab-contact" class="px-4 py-3 font-medium text-gray-500 hover:text-[#1e3a8a] transition-all">Contact</button>
+            </div>
+            
+            <div id="content-privacy" class="prose prose-lg dark:prose-invert max-w-none text-gray-700 dark:text-gray-300">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800 dark:text-white">Privacy Policy</h2>
+                <p class="mb-4">Last updated: November 2025</p>
+                <p class="mb-4">At RTNews, accessible from our website, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by RTNews and how we use it.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">1. Information Collection</h3>
+                <p class="mb-4">We collect information to provide better services to all our users. This may include personal information such as name, email address, and phone number when voluntarily provided via contact forms or newsletters.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">2. Log Files</h3>
+                <p class="mb-4">RTNews follows a standard procedure of using log files. These files log visitors when they visit websites. All hosting companies do this as a part of hosting services' analytics. The information collected by log files includes internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks. These are not linked to any information that is personally identifiable.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">3. Cookies and Web Beacons</h3>
+                <p class="mb-4">Like any other website, RTNews uses 'cookies'. These cookies are used to store information including visitors' preferences, and the pages on the website that the visitor accessed or visited. The information is used to optimize the users' experience by customizing our web page content based on visitors' browser type and/or other information.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">4. Google DoubleClick DART Cookie</h3>
+                <p class="mb-4">Google is one of a third-party vendor on our site. It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to our site and other sites on the internet. However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL – <a href="https://policies.google.com/technologies/ads" class="text-blue-600 hover:underline">https://policies.google.com/technologies/ads</a></p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">5. Advertising Partners Privacy Policies</h3>
+                <p class="mb-4">You may consult this list to find the Privacy Policy for each of the advertising partners of RTNews. Third-party ad servers or ad networks use technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on RTNews, which are sent directly to users' browser. They automatically receive your IP address when this occurs. These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit.</p>
+                <p class="mb-4">Note that RTNews has no access to or control over these cookies that are used by third-party advertisers.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">6. GDPR & CCPA Rights</h3>
+                <p class="mb-4">We would like to make sure you are fully aware of all of your data protection rights. Every user is entitled to the right to access, rectification, erasure, and data portability. If you make a request, we have one month to respond to you.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">7. Children's Information</h3>
+                <p class="mb-4">Another part of our priority is adding protection for children while using the internet. We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity. RTNews does not knowingly collect any Personal Identifiable Information from children under the age of 13.</p>
+            </div>
+            <div id="content-terms" class="hidden prose prose-lg dark:prose-invert max-w-none text-gray-700 dark:text-gray-300">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800 dark:text-white">Terms of Service</h2>
+                <p class="mb-4">Welcome to RTNews! These terms and conditions outline the rules and regulations for the use of RTNews's Website.</p>
+                <p class="mb-4">By accessing this website we assume you accept these terms and conditions. Do not continue to use RTNews if you do not agree to take all of the terms and conditions stated on this page.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">1. Cookies</h3>
+                <p class="mb-4">We employ the use of cookies. By accessing RTNews, you agreed to use cookies in agreement with the RTNews's Privacy Policy.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">2. License</h3>
+                <p class="mb-4">Unless otherwise stated, RTNews and/or its licensors own the intellectual property rights for all material on RTNews. All intellectual property rights are reserved. You may access this from RTNews for your own personal use subjected to restrictions set in these terms and conditions.</p>
+                <p class="mb-4">You must not:</p>
+                <ul class="list-disc pl-5 mb-4">
+                    <li>Republish material from RTNews</li>
+                    <li>Sell, rent or sub-license material from RTNews</li>
+                    <li>Reproduce, duplicate or copy material from RTNews</li>
+                    <li>Redistribute content from RTNews</li>
+                </ul>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">3. Hyperlinking to our Content</h3>
+                <p class="mb-4">The following organizations may link to our Website without prior written approval: Government agencies; Search engines; News organizations; Online directory distributors may link to our Website in the same manner as they hyperlink to the Websites of other listed businesses.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">4. iFrames</h3>
+                <p class="mb-4">Without prior approval and written permission, you may not create frames around our Webpages that alter in any way the visual presentation or appearance of our Website.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">5. Content Liability</h3>
+                <p class="mb-4">We shall not be hold responsible for any content that appears on your Website. You agree to protect and defend us against all claims that is rising on your Website. No link(s) should appear on any Website that may be interpreted as libelous, obscene or criminal, or which infringes, otherwise violates, or advocates the infringement or other violation of, any third party rights.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">6. Reservation of Rights</h3>
+                <p class="mb-4">We reserve the right to request that you remove all links or any particular link to our Website. You approve to immediately remove all links to our Website upon request. We also reserve the right to amen these terms and conditions and it’s linking policy at any time.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">7. Disclaimer</h3>
+                <p class="mb-4">To the maximum extent permitted by applicable law, we exclude all representations, warranties and conditions relating to our website and the use of this website. Nothing in this disclaimer will: limit or exclude our or your liability for death or personal injury; limit or exclude our or your liability for fraud or fraudulent misrepresentation; limit any of our or your liabilities in any way that is not permitted under applicable law; or exclude any of our or your liabilities that may not be excluded under applicable law.</p>
+            </div>
+            <div id="content-about" class="hidden prose prose-lg dark:prose-invert max-w-none text-gray-700 dark:text-gray-300">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800 dark:text-white">About RTNews</h2>
+                <p class="mb-4">Welcome to <strong>RTNews</strong>, a digital sanctuary where imagination knows no bounds and threads of thought are meticulously woven into compelling narratives.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">Our Mission</h3>
+                <p class="mb-4">Our mission is simple yet profound: to empower voices and stories that might otherwise go unheard. We believe that every individual holds a universe of stories within them, waiting to be discovered, shared, and celebrated. RTNews strives to bridge the gap between storytellers and readers, fostering a community built on empathy, creativity, and connection.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">What We Do</h3>
+                <p class="mb-4">RTNews serves as a canvas for writers, thinkers, and dreamers. Whether it is fiction that transports you to another world, insightful articles that challenge your perspective, or personal essays that resonate with the core of human experience, we curate content that inspires and provokes thought.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">Our Vision</h3>
+                <p class="mb-4">We envision a world where stories are the threads that bind us together. In an increasingly digital age, we aim to preserve the art of storytelling, ensuring that it remains a vital part of our cultural fabric. We are committed to providing a platform that is accessible, inclusive, and dedicated to excellence in writing.</p>
+                <h3 class="text-xl font-bold mt-6 mb-3 text-gray-800 dark:text-gray-200">Join Our Community</h3>
+                <p class="mb-4">We invite you to be a part of our growing community. Read, write, and engage with stories that matter. Together, let's weave a tapestry of narratives that reflect the diversity and richness of the human experience.</p>
+            </div>
+            <div id="content-contact" class="hidden prose prose-lg dark:prose-invert max-w-none text-gray-700 dark:text-gray-300">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800 dark:text-white">Contact Us</h2>
+                <p class="mb-6">We would love to hear from you! Whether you have a story to share, feedback on our content, or simply want to say hello, feel free to reach out.</p>
+                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-xl border border-gray-100 dark:border-gray-600 mb-8">
+                    <p class="mb-2"><strong>Email:</strong> plotweaver815@gmail.com</p>
+                    <p class="mb-2"><strong>Phone:</strong> +92 (302) 174-3204</p>
+                    <p class="mb-2"><strong>Address:</strong> RTNews HQ, Bahria Town, Lahore</p>
+                    <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">Our support team is available Mon-Fri, 9am - 5pm.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-100 dark:bg-gray-800 border-t border-slate-200 dark:border-gray-700 py-8 mt-12 transition-colors duration-300">
+        <div class="max-w-6xl mx-auto px-4 text-center text-gray-500 dark:text-gray-400 text-sm flex flex-col items-center">
+             <!-- Replaced footer placeholder with image -->
+             <div class="mb-4">
+                <img src="logo1.png" alt="RTNews Logo" class="h-12 w-auto object-contain opacity-80 hover:opacity-100 transition-opacity">
+             </div>
+             <div class="flex justify-center gap-6 mb-4">
+                <a href="https://www.facebook.com/share/1Bj9ZHiMZ4/" class="hover:text-blue-600"><i data-lucide="facebook"></i></a>
+                <a href="https://www.instagram.com/plotweaver815?igsh=eG15amt2cXRkZTNz" class="hover:text-pink-600"><i data-lucide="instagram"></i></a>
+                <a href="https://x.com/PlotWeaver815?t=uO0aZICPWYJgjJ3fBOB8dg&s=09" class="hover:text-blue-400"><i data-lucide="twitter"></i></a>
+             </div>
+             <div class="flex flex-wrap gap-4 mb-4 justify-center">
+                <a href="javascript:void(0)" onclick="navigateTo('privacy')" class="hover:text-blue-500">Privacy Policy</a>
+                <a href="javascript:void(0)" onclick="navigateTo('terms')" class="hover:text-blue-500">Terms</a>
+                <a href="javascript:void(0)" onclick="navigateTo('about')" class="hover:text-blue-500">About Us</a>
+                <a href="javascript:void(0)" onclick="navigateTo('contact')" class="hover:text-blue-500">Contact</a>
+            </div>
+             <p>&copy; 2025 RTNews.</p>
+        </div>
+    </footer>
+
+
+
+    
+
+    <script>
+
+
+
+
+        // --- FIREBASE CONFIGURATION ---
+
+
+
+
+        // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyC4TIMoyPVgWBIZI0-QjBVeU3nZmIL4NN8",
+    authDomain: "rtnews-815-367f4.firebaseapp.com",
+    projectId: "rtnews-815-367f4",
+    storageBucket: "rtnews-815-367f4.firebasestorage.app",
+    messagingSenderId: "811512379160",
+    appId: "1:811512379160:web:7659a196f439d55a31d06d"
+  };
+
+
+
+
+
+
+
+
+        // Initialize Firebase
+        let db;
+        let isFirebaseReady = false;
+
+        // ** SEPARATE ARRAYS FOR OPTIMIZATION **
+        // 'publicArticles': Sirf woh 6-12 stories jo visitor dekh raha hai
+        // 'adminArticles': Saari stories jo sirf admin login ke baad aayengi
+        let publicArticles = [];
+        let adminArticles = [];
+        // ** GLOBAL CATEGORY SET (Persistent) **
+        // Default categories added to ensure visibility immediately
+        let allKnownCategories = new Set(['All', 'Technology', 'Fiction', 'Life', 'Sports', 'Business', 'Health', 'Education']);
+        let categoryList = []; // Array of objects {id, name}
+        
+        // ** PAGINATION VARIABLES **
+        let lastVisibleDoc = null; // Database ko batane ke liye kahan se shuru karna hai
+        let isFetchingMore = false;
+        let hasMoreStories = true;
+        const BATCH_SIZE = 6;
+
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            db.settings({ cacheSizeBytes: firebase.firestore.CACHE_SIZE_UNLIMITED });
+            isFirebaseReady = true;
+            console.log("Firebase Connected Successfully");
+        } catch(e) { 
+            console.error("Firebase Init Error:", e); 
+        }
+        
+    let currentStatus = 'draft';
+    let tempImages = [];
+    let isAdmin = sessionStorage.getItem('pw_admin') === 'true'; 
+    let logoClickCount = 0;
+    let logoClickTimer;
+    let searchQuery = "";
+    let selectedCategory = "All";
+
+    if (!localStorage.getItem('pw_admin_password')) localStorage.setItem('pw_admin_password', 'admin123');
+
+    // --- 0. CATEGORY MANAGEMENT FUNCTIONS ---
+    async function fetchCategories() {
+        if(!isFirebaseReady) return;
+        try {
+            const snap = await db.collection('categories').orderBy('name').get();
+            categoryList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            
+            // If no categories in DB (first run), add defaults locally or show empty
+            if(categoryList.length === 0 && !isAdmin) {
+                // Keep UI clean, user will add via dashboard
+            }
+            
+            // Refresh UIs
+            renderCategoriesManager(); // In Dashboard
+            renderHome(); // Update Home Filters
+        } catch(e) {
+            console.error("Cat Fetch Error", e);
+        }
+    }
+
+    async function addNewCategory() {
+        const input = document.getElementById('new-category-name');
+        const name = input.value.trim();
+        if(!name) return alert("Enter category name");
+        
+        // Check duplicate local
+        if(categoryList.find(c => c.name.toLowerCase() === name.toLowerCase())) return alert("Category exists");
+
+        const btn = input.nextElementSibling;
+        btn.innerText = "...";
+        
+        try {
+            await db.collection('categories').add({
+                name: name,
+                createdAt: new Date().toISOString()
+            });
+            input.value = "";
+            await fetchCategories(); // Reload all
+        } catch(e) {
+            alert("Error adding: " + e.message);
+        } finally {
+            btn.innerText = "Add";
+        }
+    }
+
+    async function deleteCategoryItem(id) {
+        if(!confirm("Remove this category? Stories with this category won't be deleted, just the filter.")) return;
+        try {
+            await db.collection('categories').doc(id).delete();
+            await fetchCategories();
+        } catch(e) {
+            alert("Error: " + e.message);
+        }
+    }
+
+    function renderCategoriesManager() {
+        const container = document.getElementById('categories-manage-list');
+        if(!container) return;
+        
+        if(categoryList.length === 0) {
+            container.innerHTML = '<div class="text-center text-gray-400">No categories found. Add one above.</div>';
+            return;
+        }
+        
+        container.innerHTML = categoryList.map(c => `
+            <div class="flex justify-between items-center bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border border-gray-200 dark:border-gray-600">
+                <span class="font-medium text-gray-700 dark:text-gray-200">${c.name}</span>
+                <button onclick="deleteCategoryItem('${c.id}')" class="text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-900/30 p-1.5 rounded-full"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+            </div>
+        `).join('');
+        lucide.createIcons();
+    }
+
+    // --- 1. OPTIMIZED PUBLIC FETCH (Smart Fallback for Old Data) ---
+    async function fetchPublicArticles(isNext = false) {
+        if (!isFirebaseReady) return;
+        if (isFetchingMore) return;
+        
+        if (!isNext) {
+            publicArticles = [];
+            lastVisibleDoc = null;
+            hasMoreStories = true;
+            document.getElementById('articles-list').innerHTML = `<div class="skeleton w-full h-64 rounded-lg mb-4"></div>`;
+        } else {
+            isFetchingMore = true;
+            document.getElementById('load-more-text').innerText = "Loading...";
+            document.getElementById('load-more-spinner').classList.remove('hidden');
+        }
+
+        try {
+            // STEP 1: Try fetching with SORT (Best for new/updated stories)
+            let ref = db.collection("articles")
+                        .where("status", "==", "published");
+            
+            // ** SERVER-SIDE CATEGORY FILTER **
+            if (selectedCategory !== "All") {
+                ref = ref.where("category", "==", selectedCategory);
+            }
+
+            ref = ref.orderBy("createdAt", "desc") 
+                     .limit(BATCH_SIZE);
+
+            if (isNext && lastVisibleDoc) {
+                ref = ref.startAfter(lastVisibleDoc);
+            }
+
+            let snapshot = await ref.get();
+
+            // STEP 2: Fallback for OLD stories (missing 'createdAt')
+            if (snapshot.empty && !isNext && publicArticles.length === 0) {
+                console.log("No sorted stories found. Attempting fallback for old data...");
+                ref = db.collection("articles")
+                        .where("status", "==", "published");
+                
+                // Add category filter to fallback too
+                if (selectedCategory !== "All") {
+                    ref = ref.where("category", "==", selectedCategory);
+                }
+                        
+                ref = ref.limit(BATCH_SIZE);
+                snapshot = await ref.get();
+            }
+
+            if (!snapshot.empty) {
+                lastVisibleDoc = snapshot.docs[snapshot.docs.length - 1];
+                const newDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                // ** UPDATE GLOBAL CATEGORIES **
+                newDocs.forEach(d => allKnownCategories.add(d.category || 'General'));
+
+                // *** CLIENT SIDE SORT as temporary fix for Fallback ***
+                if (!isNext) {
+                    newDocs.sort((a, b) => {
+                       let dA = a.createdAt ? new Date(a.createdAt) : new Date(a.date);
+                       let dB = b.createdAt ? new Date(b.createdAt) : new Date(b.date);
+                       if(isNaN(dA)) dA = new Date(0);
+                       if(isNaN(dB)) dB = new Date(0);
+                       return dB - dA;
+                    });
+                }
+
+                publicArticles = [...publicArticles, ...newDocs];
+                
+                if (snapshot.docs.length < BATCH_SIZE) hasMoreStories = false;
+            } else {
+                hasMoreStories = false;
+            }
+
+            renderHome();
+
+        } catch (e) {
+            console.error("Fetch Error:", e);
+            // Index Error Handling
+            if(e.message.toLowerCase().includes("index")) {
+                alert("Database Setup Needed: Category + Sort requires a new Index. Open Console (F12) and click the link.");
+                // Fallback attempt in case of index error
+                if(!isNext) {
+                     try {
+                        let fallbackRef = db.collection("articles").where("status", "==", "published");
+                        if(selectedCategory !== "All") fallbackRef = fallbackRef.where("category", "==", selectedCategory);
+                        const snap = await fallbackRef.limit(BATCH_SIZE).get();
+                        publicArticles = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                        renderHome();
+                     } catch(err) { console.error("Fallback failed", err); }
+                }
+            }
+        } finally {
+            isFetchingMore = false;
+            const btnText = document.getElementById('load-more-text');
+            const btnSpin = document.getElementById('load-more-spinner');
+            if(btnText) btnText.innerText = "Load More Stories";
+            if(btnSpin) btnSpin.classList.add('hidden');
+        }
+    }
+
+    // --- 1.5 FETCH RELATED STORIES (NEW) ---
+    async function fetchRelatedStories(category, currentId) {
+        const container = document.getElementById('related-stories-list');
+        if(!container) return;
+        
+        container.innerHTML = '<div class="col-span-2 text-center text-gray-400 text-sm">Finding stories...</div>';
+        
+        if(!isFirebaseReady) return;
+
+        try {
+            // Strategy: Get 5 items from same category, exclude current
+            let ref = db.collection('articles')
+                .where('status', '==', 'published')
+                .where('category', '==', category)
+                .limit(5); // Get enough to filter out current
+                
+            let snapshot = await ref.get();
+            let related = snapshot.docs
+                .map(doc => ({id: doc.id, ...doc.data()}))
+                .filter(a => a.id !== currentId)
+                .slice(0, 4); // Keep max 4
+
+            // Fallback: If not enough related stories, fetch recent ones
+            if(related.length < 2) {
+                 const recentSnap = await db.collection('articles')
+                    .where('status', '==', 'published')
+                    .orderBy('createdAt', 'desc')
+                    .limit(5)
+                    .get();
+                 
+                 const recents = recentSnap.docs
+                    .map(doc => ({id: doc.id, ...doc.data()}))
+                    .filter(a => a.id !== currentId && !related.find(r => r.id === a.id))
+                    .slice(0, 4 - related.length);
+                 
+                 related = [...related, ...recents];
+            }
+
+            if(related.length === 0) {
+                container.innerHTML = '<div class="col-span-2 text-center text-gray-400">No other stories found.</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            related.forEach(a => {
+                const th = getThumbnail(a.content);
+                const img = th ? `<div class="h-48 w-full bg-gray-200 dark:bg-gray-700 rounded-t-lg bg-cover bg-center" style="background-image: url('${th}')"></div>` : '';
+                const urduClass = a.isUrdu ? 'urdu-text' : '';
+                
+                container.innerHTML += `
+                <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer border border-gray-100 dark:border-gray-600" onclick="readArticle('${a.id}')">
+                    ${img}
+                    <div class="p-4">
+                        <div class="text-xs font-bold text-[#1e3a8a] dark:text-blue-400 uppercase mb-2">${a.category || 'General'}</div>
+                        <h4 class="text-lg font-bold text-gray-900 dark:text-white leading-tight mb-2 line-clamp-2 ${urduClass}">${a.title}</h4>
+                    </div>
+                </div>`;
+            });
+            lucide.createIcons();
+
+        } catch(e) {
+            console.error("Related fetch error", e);
+            container.innerHTML = '<div class="col-span-2 text-center text-red-400 text-sm">Could not load related stories.</div>';
+        }
+    }
+
+    // Load More Button Action
+    function loadMoreStories() {
+        if(hasMoreStories) {
+            fetchPublicArticles(true); // true = load NEXT batch
+        }
+    }
+
+    // --- 2. ADMIN FETCH (Sirf Login ke baad chalega) ---
+    async function fetchAdminData() {
+        if (!isFirebaseReady) return;
+        try {
+            // Admin ko SAB kuch chahiye (Drafts + Published)
+            const snapshot = await db.collection("articles").get();
+            adminArticles = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            
+            // ** UPDATE GLOBAL CATEGORIES from Admin List too **
+            adminArticles.forEach(d => allKnownCategories.add(d.category || 'General'));
+
+            // Client side sorting for admin panel
+            adminArticles.sort((a, b) => {
+                const dateA = a.createdAt ? new Date(a.createdAt) : new Date(0);
+                const dateB = b.createdAt ? new Date(b.createdAt) : new Date(0);
+                return dateB - dateA;
+            });
+            
+            renderDashboard(); // Sirf ab dashboard bharega
+            console.log("Admin Data Loaded");
+        } catch(e) {
+            alert("Admin Data Load Error: " + e.message);
+        }
+    }
+
+    // --- 3. FIX STORY DATES UTILITY ---
+    async function fixStoryDates() {
+        if (!isFirebaseReady || !isAdmin) return alert("Please login first");
+        const btn = document.getElementById('fix-date-btn');
+        btn.innerText = "Fixing...";
+        btn.disabled = true;
+
+        try {
+            const snapshot = await db.collection("articles").get();
+            let count = 0;
+            const batch = db.batch();
+            
+            snapshot.docs.forEach(doc => {
+                const d = doc.data();
+                if (!d.createdAt && d.date) {
+                    const parsedDate = new Date(d.date);
+                    if (!isNaN(parsedDate)) {
+                        const ref = db.collection("articles").doc(doc.id);
+                        batch.update(ref, { createdAt: parsedDate.toISOString() });
+                        count++;
+                    }
+                }
+            });
+
+            if (count > 0) {
+                await batch.commit();
+                alert(`Fixed ${count} stories! Please refresh the page.`);
+            } else {
+                alert("All stories already have valid dates.");
+            }
+        } catch (e) {
+            console.error("Fix Error", e);
+            alert("Error: " + e.message);
+        } finally {
+            btn.innerText = "Fix Sorting Issues";
+            btn.disabled = false;
+        }
+    }
+
+    // --- 4. SAVE ARTICLE (Updated for timestamp) ---
+    async function saveArticle() {
+        const title = document.getElementById('edit-title').value;
+        if(!title) return alert("Title required");
+        let content = document.getElementById('rich-editor').innerHTML;
+        const isUrdu = /[\u0600-\u06FF]/.test(title + content);
+
+        const data = {
+            title,
+            subtitle: document.getElementById('edit-subtitle').value,
+            category: document.getElementById('edit-category').value || 'General',
+            content,
+            author: "Admin",
+            date: new Date().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}),
+            createdAt: new Date().toISOString(), // Helps in sorting
+            status: currentStatus,
+            isFeatured: document.getElementById('edit-featured').checked,
+            isUrdu: isUrdu,
+            readTime: "3 min read" 
+        };
+
+        const editId = document.getElementById('edit-id').value;
+        if (isFirebaseReady) {
+            try {
+                if (editId) {
+                    await db.collection("articles").doc(editId).update(data);
+                } else {
+                    await db.collection("articles").add(data);
+                }
+                
+                // Refresh Admin Data immediately
+                await fetchAdminData();
+                navigateTo('dashboard');
+                
+                // Reset public view silently
+                fetchPublicArticles(false); 
+            } catch (e) { alert("Error saving: " + e.message); }
+        }
+    }
+
+    // --- AUTHENTICATION & ADMIN LOGIC ---
+    async function submitLogin() {
+        const enteredPass = document.getElementById('modal-password-input').value;
+        const savedPass = localStorage.getItem('pw_admin_password');
+
+        if(enteredPass === savedPass) {
+            isAdmin = true; 
+            sessionStorage.setItem('pw_admin','true'); 
+            closeLoginModal(); 
+            updateAuthUI(); 
+            
+            // ** MAGIC LINE **
+            // Sirf abhi Admin ka data database se mangwaya jayega
+            await fetchAdminData();
+            // Fetch categories for admin management
+            await fetchCategories();
+            
+            navigateTo('dashboard');
+        } else { 
+            alert("Incorrect Password"); 
+        }
+    }
+
+    // --- UI RENDERING ---
+    function renderHome() {
+            const m = document.getElementById('articles-list');
+            const t = document.getElementById('top-stories-list');
+            const n = document.getElementById('new-stories-list');
+            const loadMoreContainer = document.getElementById('load-more-container');
+
+            m.innerHTML = ''; t.innerHTML = ''; n.innerHTML = '';
+
+            // ** RENDER DYNAMIC CATEGORIES **
+            // Default "All" + DB Categories
+            const displayCategories = ['All', ...categoryList.map(c => c.name)];
+            
+            document.getElementById('category-list').innerHTML = displayCategories.map(c => 
+                `<button onclick="selectCategory('${c}')" class="px-5 py-2 rounded-full text-sm font-bold mr-2 whitespace-nowrap transition-all border ${selectedCategory === c ? 'bg-[#1e3a8a] text-white border-[#1e3a8a] shadow-md' : 'bg-white text-gray-600 border-gray-300 hover:border-[#1e3a8a] hover:text-[#1e3a8a] dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600'}">${c}</button>`
+            ).join('');
+
+            // Filter (Search only, Category is now server-side)
+            const filtered = publicArticles.filter(a => 
+                (a.title.toLowerCase().includes(searchQuery) || (a.content && a.content.toLowerCase().includes(searchQuery)))
+            );
+
+            if (filtered.length === 0) {
+                m.innerHTML = '<div class="text-center py-10 text-gray-400">No stories found.</div>';
+                loadMoreContainer.classList.add('hidden');
+            } else {
+                filtered.forEach(a => {
+                    const th = getThumbnail(a.content);
+                    const img = th ? `<div class="w-full h-64 bg-gray-200 dark:bg-gray-700 rounded-lg mb-4 bg-cover bg-center shadow-sm" style="background-image: url('${th}')"></div>` : '';
+                    const urduClass = a.isUrdu ? 'urdu-text' : '';
+                    m.innerHTML += `<article class="cursor-pointer border-b border-gray-200 dark:border-gray-700 pb-12 mb-12 last:border-0 fade-in" onclick="readArticle('${a.id}')">
+                        <div class="text-center text-sm text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-widest"><span class="text-[#1e3a8a] dark:text-blue-400 font-bold mr-2">${a.category || 'General'}</span> • ${a.date}</div>
+                        <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white serif group-hover:text-[#1e3a8a] dark:group-hover:text-blue-400 transition text-center ${urduClass}">${a.title}</h2>
+                        ${img}
+                        <h3 class="text-xl text-gray-500 dark:text-gray-400 font-light text-center mt-4 ${urduClass}">${a.subtitle||''}</h3>
+                    </article>`;
+                });
+
+                // Show/Hide Load More Button
+                if(hasMoreStories && searchQuery === "") {
+                    loadMoreContainer.classList.remove('hidden');
+                } else {
+                    loadMoreContainer.classList.add('hidden');
+                }
+            }
+
+            // Featured & New (From currently loaded batch)
+            const featured = publicArticles.filter(a => a.isFeatured);
+            featured.forEach(a => renderSideCard(a, t));
+            
+            const recent = publicArticles.slice(0, 5);
+            recent.forEach(a => renderSideCard(a, n));
+            
+            lucide.createIcons();
+    }
+
+    function renderSideCard(a, container) {
+        const th = getThumbnail(a.content);
+        const img = th ? `<div class="h-16 w-16 flex-shrink-0 bg-gray-200 dark:bg-gray-700 rounded bg-cover bg-center shadow-sm" style="background-image: url('${th}')"></div>` : '';
+        const urduClass = a.isUrdu ? 'urdu-text' : '';
+        container.innerHTML += `<div class="cursor-pointer group flex gap-3 items-start border-b border-gray-100 dark:border-gray-700 pb-4 last:border-0" onclick="readArticle('${a.id}')">${img}<div class="flex-grow"><h4 class="font-bold text-gray-800 dark:text-gray-200 text-sm leading-tight group-hover:text-[#1e3a8a] dark:group-hover:text-blue-400 transition mb-1 line-clamp-2 ${urduClass}">${a.title}</h4><p class="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mb-1 ${urduClass}">${a.subtitle || ''}</p><span class="text-[10px] text-gray-400 uppercase tracking-wide">${a.date}</span></div></div>`;
+    }
+
+    function renderDashboard() {
+        // Uses 'adminArticles' instead of 'publicArticles'
+        const total = adminArticles.length;
+        const pub = adminArticles.filter(a => a.status === 'published').length;
+        const feat = adminArticles.filter(a => a.isFeatured).length;
+
+        document.getElementById('stat-total').innerText = total;
+        document.getElementById('stat-published').innerText = pub;
+        document.getElementById('stat-featured').innerText = feat;
+
+        const l = document.getElementById('dashboard-list'); 
+        l.innerHTML = '';
+
+        adminArticles.forEach(a => {
+            const starClass = a.isFeatured ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300 hover:text-yellow-400';
+            const isPub = a.status === 'published';
+            const stClass = isPub ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700';
+            const urduClass = a.isUrdu ? 'urdu-text' : '';
+            
+            // Buttons now have specific IDs for targeting
+            const btnTxt = isPub ? 'UNPUBLISH' : 'PUBLISH';
+            const btnColor = isPub ? 'text-blue-600 border-blue-600' : 'text-white bg-blue-600 border-blue-600 hover:bg-blue-700';
+
+            l.innerHTML += `
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 border-b border-gray-100 dark:border-gray-700 transition-colors">
+                <td class="p-4 font-bold text-gray-800 dark:text-gray-200 ${urduClass}">${a.title}</td>
+                <td class="p-4 text-sm text-gray-500">${a.category || 'General'}</td>
+                <td class="p-4"><span class="px-2 py-1 rounded text-xs font-bold ${stClass}">${a.status}</span></td>
+                <td class="p-4"><button id="btn-star-${a.id}" onclick="toggleFeatured('${a.id}')"><i data-lucide="star" class="h-5 w-5 ${starClass}"></i></button></td>
+                <td class="p-4 text-right">
+                    <button id="btn-pub-${a.id}" onclick="toggleStatus('${a.id}')" class="text-xs font-bold px-3 py-1.5 rounded mr-2 border ${btnColor} transition-all">${btnTxt}</button>
+                    <button onclick="editArticle('${a.id}')" class="text-gray-500 text-sm mr-2 hover:underline">Edit</button>
+                    <button onclick="deleteArticle('${a.id}')" class="text-red-500 text-sm hover:underline">Delete</button>
+                </td>
+            </tr>`;
+        });
+        lucide.createIcons();
+    }
+
+    // --- READ SPECIFIC ARTICLE (Handle Direct Links) ---
+    async function readArticle(id) {
+        // Check if article is already loaded in public memory
+        let a = publicArticles.find(x => x.id == id);
+        
+        // Check admin memory if logged in
+        if(!a && isAdmin) a = adminArticles.find(x => x.id == id);
+
+        // If not found in memory (direct link case), fetch from DB individually
+        if (!a) {
+            try {
+                const doc = await db.collection("articles").doc(id).get();
+                if(doc.exists) {
+                    a = { id: doc.id, ...doc.data() };
+                } else {
+                    alert("Story not found");
+                    return;
+                }
+            } catch(e) { console.error(e); return; }
+        }
+        
+        // Render Article
+        const rTitle = document.getElementById('read-title');
+        const rSub = document.getElementById('read-subtitle');
+        const rContent = document.getElementById('read-content');
+        document.getElementById('read-category').innerText = a.category || 'General';
+        const displayDate = a.createdAt ? new Date(a.createdAt).toLocaleDateString() : (a.date || 'Recent');
+        document.getElementById('read-date').innerText = displayDate;
+        const isUrdu = /[\u0600-\u06FF]/.test(a.title + a.content);
+
+        [rTitle, rSub, rContent].forEach(el => {
+            if(isUrdu) { el.classList.add('urdu-text'); el.setAttribute('dir', 'rtl'); el.style.textAlign = 'right'; }
+            else { el.classList.remove('urdu-text'); el.removeAttribute('dir'); el.style.textAlign = 'left'; }
+        });
+
+        rTitle.innerText = a.title;
+        rSub.innerText = a.subtitle || '';
+        let contentHTML = a.content;
+        contentHTML = contentHTML.replace(/\[IMG: (.*?)\]/g, (m, url) => `<img src="${url}" class="w-full h-auto rounded-lg my-6 mx-auto block shadow-sm" style="max-height: 500px; object-fit: contain;">`);
+        rContent.innerHTML = contentHTML;
+
+        // ** TRIGGER RELATED STORIES FETCH HERE **
+        fetchRelatedStories(a.category, a.id);
+
+        navigateTo('article');
+        const newUrl = window.location.origin + window.location.pathname + '?article=' + id;
+        window.history.pushState({path: newUrl}, '', newUrl);
+    }
+
+    // --- OTHER HELPERS ---
+    function handleSearch() { searchQuery = document.getElementById('search-input').value.toLowerCase(); renderHome(); }
+    
+    // ** UPDATED: Category Filter Now Resets and Fetches from Server **
+    function selectCategory(c) { 
+        selectedCategory = c; 
+        fetchPublicArticles(false); // Reload with new filter
+    }
+    
+    // Deletion and Toggling (Requires Admin Fetch Refresh)
+    async function deleteArticle(id) {
+        if(!confirm("Delete?")) return;
+        await db.collection("articles").doc(id).delete();
+        await fetchAdminData(); // Refresh admin list
+        // Remove from public list locally to update UI instantly
+        publicArticles = publicArticles.filter(x => x.id !== id);
+        renderHome();
+    }
+
+    // ** OPTIMISTIC UI: Toggle Featured **
+    async function toggleFeatured(id) {
+        const btn = document.getElementById(`btn-star-${id}`);
+        if(btn) btn.innerHTML = `<span class="loader-spinner w-4 h-4 border-2"></span>`; // Show loader
+        
+        const a = adminArticles.find(x => x.id == id);
+        if(a) {
+            // Update local state first (Optimistic)
+            a.isFeatured = !a.isFeatured;
+            renderDashboard(); // Re-render to show change immediately
+            
+            // Send to DB
+            try {
+                await db.collection("articles").doc(id).update({ isFeatured: a.isFeatured });
+            } catch(e) {
+                // Revert on error
+                a.isFeatured = !a.isFeatured;
+                renderDashboard();
+                alert("Failed to update");
+            }
+        }
+    }
+
+    // ** OPTIMISTIC UI: Toggle Status **
+    async function toggleStatus(id) {
+        const btn = document.getElementById(`btn-pub-${id}`);
+        if(btn) {
+            const originalText = btn.innerText;
+            btn.innerText = "...";
+            btn.classList.add("btn-loading");
+        }
+
+        const a = adminArticles.find(x => x.id == id);
+        if(a) {
+            const oldStatus = a.status;
+            const newStatus = a.status === 'draft' ? 'published' : 'draft';
+            
+            // Update local state first
+            a.status = newStatus;
+            
+            // Try updating DB
+            try {
+                await db.collection("articles").doc(id).update({ status: newStatus });
+                renderDashboard(); // Re-render table row with new colors
+                // Also update public list if needed silently
+                if(newStatus === 'published') fetchPublicArticles(false);
+            } catch(e) {
+                // Revert
+                a.status = oldStatus;
+                renderDashboard();
+                alert("Failed: " + e.message);
+            }
+        }
+    }
+
+    // --- COMMON HELPERS (Same as before) ---
+    function getThumbnail(c) { 
+        const div = document.createElement('div'); div.innerHTML = c;
+        const img = div.querySelector('img'); return img ? img.src : (c.match(/\[IMG: (.*?)\]/)?.[1] || null); 
+    }
+    function checkForUrdu(text) { return /[\u0600-\u06FF]/.test(text); }
+    function toggleDarkMode() { document.documentElement.classList.toggle('dark'); updateThemeIcons(); }
+    function updateThemeIcons() { const n = document.documentElement.classList.contains('dark') ? 'sun' : 'moon'; document.getElementById('theme-icon').setAttribute('data-lucide', n); document.getElementById('mobile-theme-icon').setAttribute('data-lucide', n); lucide.createIcons(); }
+    function acceptCookies() { localStorage.setItem('pw_cookie_consent', 'true'); document.getElementById('cookie-banner').style.display = 'none'; }
+    function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+    function handleLogoClick() {
+        logoClickCount++; clearTimeout(logoClickTimer);
+        logoClickTimer = setTimeout(() => { if(logoClickCount < 5) { navigateTo('home'); } logoClickCount = 0; }, 1000);
+        if(logoClickCount >= 5) { clearTimeout(logoClickTimer); logoClickCount = 0; promptLogin(); }
+    }
+    function promptLogin() { if(isAdmin) { navigateTo('dashboard'); return; } document.getElementById('login-modal').classList.remove('hidden'); document.getElementById('login-modal').classList.add('flex'); }
+    function closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); document.getElementById('login-modal').classList.remove('flex'); }
+    function closeLogoutModal() { document.getElementById('logout-modal').classList.add('hidden'); document.getElementById('logout-modal').classList.remove('flex'); }
+    function toggleAuth() { if(isAdmin) { document.getElementById('logout-modal').classList.remove('hidden'); document.getElementById('logout-modal').classList.add('flex'); } else { promptLogin(); } }
+    function confirmLogout() { 
+        isAdmin=false; 
+        sessionStorage.setItem('pw_admin','false'); 
+        closeLogoutModal(); 
+        updateAuthUI(); 
+        adminArticles=[]; // Clear admin data from memory
+        document.getElementById('dashboard-list').innerHTML = ''; // Clear HTML
+        navigateTo('home'); 
+    }
+    function updateAuthUI() { const a = isAdmin; ['nav-write-btn','auth-btn','mobile-nav-write-btn','mobile-auth-btn'].forEach(id => { const el = document.getElementById(id); if(el) el.classList.toggle('hidden', !a); }); }
+    function changePassword() { const cur=document.getElementById('settings-current-pass').value, neu=document.getElementById('settings-new-pass').value; if(cur!==localStorage.getItem('pw_admin_password')) return alert("Wrong password"); localStorage.setItem('pw_admin_password', neu); alert("Updated"); navigateTo('dashboard'); }
+    
+    // ** UPDATED EDITOR FUNCTION (FIXED BUG) **
+    function openEditor(a=null) { 
+        try {
+            tempImages=[];
+            
+            // ** POPULATE SELECT DROPDOWN FROM CATEGORY LIST **
+            const selectEl = document.getElementById('edit-category');
+            if(selectEl) {
+                // Keep default 'Select Category' option
+                let opts = '<option value="" disabled selected>Select Category</option>';
+                categoryList.forEach(c => {
+                    opts += `<option value="${c.name}">${c.name}</option>`;
+                });
+                selectEl.innerHTML = opts;
+            }
+            
+            if(a) {
+                document.getElementById('edit-id').value = a.id; 
+                document.getElementById('edit-title').value = a.title; 
+                document.getElementById('edit-subtitle').value = a.subtitle;
+                // Set Selected Option
+                if(selectEl) selectEl.value = a.category || "";
+                
+                document.getElementById('edit-featured').checked = a.isFeatured;
+                
+                let content = a.content || '';
+                content = content.replace(/\[IMG: (.*?)\]/g, (m, url) => `<img src="${url}" style="max-width:90%; height:auto; border-radius:8px; margin: 1.5rem auto; display:block;" />`);
+                
+                document.getElementById('rich-editor').innerHTML = content;
+                document.getElementById('edit-urdu').checked = a.isUrdu || checkForUrdu(a.title); 
+                toggleUrduEditor(); 
+                currentStatus = a.status;
+            } else {
+                document.getElementById('edit-id').value=''; 
+                document.getElementById('edit-title').value=''; 
+                document.getElementById('edit-subtitle').value=''; 
+                if(selectEl) selectEl.value = "";
+                document.getElementById('rich-editor').innerHTML=''; 
+                document.getElementById('edit-urdu').checked=false; 
+                toggleUrduEditor(); 
+                currentStatus='draft';
+            }
+            document.getElementById('editor-status-badge').innerText = currentStatus === 'published' ? 'Published' : 'Draft';
+            
+            // Force navigation
+            navigateTo('editor');
+        } catch (e) {
+            console.error("Editor Error:", e);
+            alert("Error opening editor: " + e.message);
+        }
+    }
+
+    function toggleUrduEditor() {
+        const isUrdu = document.getElementById('edit-urdu').checked;
+        const editor = document.getElementById('rich-editor');
+        const title = document.getElementById('edit-title');
+        const sub = document.getElementById('edit-subtitle');
+        
+        if(isUrdu) {
+            editor.classList.add('urdu-text');
+            title.classList.add('urdu-text');
+            sub.classList.add('urdu-text');
+            editor.setAttribute('dir', 'rtl');
+            title.setAttribute('dir', 'rtl');
+            sub.setAttribute('dir', 'rtl');
+        } else {
+            editor.classList.remove('urdu-text');
+            title.classList.remove('urdu-text');
+            sub.classList.remove('urdu-text');
+            editor.removeAttribute('dir');
+            title.removeAttribute('dir');
+            sub.removeAttribute('dir');
+        }
+    }
+
+    // ** NEW: Font Size Changer Function **
+    function changeFontSize(val) {
+        if(!val) return;
+        document.execCommand('fontSize', false, val);
+        // Ensure focus returns to editor for UX
+        document.getElementById('rich-editor').focus();
+    }
+
+    function editArticle(id) { const a = adminArticles.find(x=>x.id==id); if(a) openEditor(a); }
+    function triggerImageUpload() { document.getElementById('image-upload-input').click(); }
+    function handleImageUpload(input) { const f=input.files[0]; if(!f)return; const r=new FileReader(); r.onload=function(e){ document.execCommand('insertImage', false, e.target.result); }; r.readAsDataURL(f); }
+    function shareStory(p) { const u=window.location.href, t=document.getElementById('read-title').innerText; if(p==='whatsapp') window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(t)} ${u}`); else if(p==='copy') { navigator.clipboard.writeText(u); alert("Link Copied"); } }
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function navigateTo(s) { 
+        ['home','article','dashboard','editor','settings','policy','categories'].forEach(id => { 
+            const el=document.getElementById(id+'-section'); if(el) el.classList.toggle('hidden-section', id!==s); 
+            if(id===s) el.classList.add('fade-in');
+        });
+        if(['privacy','terms','about','contact'].includes(s)) { document.getElementById('policy-section').classList.remove('hidden-section'); showPolicyTab(s); }
+        window.scrollTo(0,0);
+    }
+    function showPolicyTab(t) { ['privacy','terms','about','contact'].forEach(x => { document.getElementById('content-'+x).classList.toggle('hidden', x!==t); document.getElementById('tab-'+x).className = x===t ? "px-4 py-3 font-medium text-[#1e3a8a] border-b-2 border-[#1e3a8a]" : "px-4 py-3 font-medium text-gray-500 hover:text-[#1e3a8a]"; }); }
+    
+    window.onpopstate = function() { const id = new URLSearchParams(window.location.search).get('article'); if(id) readArticle(id); else navigateTo('home'); };
+    window.onscroll = function() { const b=document.getElementById("back-to-top"); if(document.body.scrollTop>300||document.documentElement.scrollTop>300) b.classList.remove("translate-y-20","opacity-0"); else b.classList.add("translate-y-20","opacity-0"); };
+
+    // START
+    updateThemeIcons(); updateAuthUI(); 
+    if(!localStorage.getItem('pw_cookie_consent')) document.getElementById('cookie-banner').style.display = 'flex';
+    
+    // ** OPTIMIZED STARTUP LOGIC **
+    // Check URL immediately
+    const urlId = new URLSearchParams(window.location.search).get('article');
+    
+    if(urlId) {
+        // PRIORITY 1: Fetch and Show Article IMMEDIATELY
+        readArticle(urlId);
+        
+        // PRIORITY 2: Load heavy background data slightly later
+        setTimeout(() => {
+            fetchPublicArticles();
+            fetchCategories();
+        }, 500); 
+    } else {
+        // Normal Home Page Load
+        fetchPublicArticles();
+        fetchCategories();
+    }
+
+    </script>
+    
+</body>
+</html>
